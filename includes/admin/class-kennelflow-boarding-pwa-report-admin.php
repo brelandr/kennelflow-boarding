@@ -161,10 +161,15 @@ class KennelFlow_Boarding_PWA_Report_Admin {
 			);
 		}
 
+		$deps = kennelflow_boarding_react_script_dependencies();
+		if ( is_readable( $html_path ) ) {
+			$deps[] = self::HTML_CLASS_SCRIPT_HANDLE;
+		}
+
 		wp_enqueue_script(
 			self::SCRIPT_HANDLE,
 			KENNELFLOW_BOARDING_PLUGIN_URL . 'build/pwa-report-card.js',
-			is_readable( $html_path ) ? array( self::HTML_CLASS_SCRIPT_HANDLE ) : array(),
+			$deps,
 			KENNELFLOW_BOARDING_VERSION,
 			true
 		);

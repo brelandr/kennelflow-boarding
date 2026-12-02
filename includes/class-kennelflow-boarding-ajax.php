@@ -65,7 +65,10 @@ class KennelFlow_Boarding_Ajax {
 			'slug'       => 'kennelflow-boarding',
 			'version'    => KENNELFLOW_BOARDING_VERSION,
 			'hub_ready'  => ( did_action( 'kennelpress_hub_ready' ) > 0 || did_action( 'kennelflow_boarding_hub_ready' ) > 0 ),
-			'pro_active' => ( function_exists( 'kennelflow_boarding_pro' ) || function_exists( 'kennelpress_pro' ) ),
+			'pro_active' => apply_filters(
+				'kennelflow_boarding_pro_active',
+				function_exists( 'kennelflow_boarding_pro' ) || function_exists( 'kennelpress_pro' )
+			),
 		);
 
 		$data = kennelflow_boarding_apply_filters( 'ajax_hub_ping_data', $data );

@@ -142,11 +142,7 @@ class KennelFlow_Boarding_REST_Booking_Intake_Resources_Controller extends Kenne
 	 * @return string[]
 	 */
 	public static function default_clinic_user_roles() {
-		$roles = array( 'administrator' );
-		if ( class_exists( 'KennelFlow_Vet_Roles' ) ) {
-			$roles[] = KennelFlow_Vet_Roles::ROLE_PROVIDER;
-		}
-		return array_unique( array_filter( $roles ) );
+		return KennelFlow_Boarding_Calendar_Resources::default_clinic_user_roles();
 	}
 
 	/**
@@ -161,13 +157,14 @@ class KennelFlow_Boarding_REST_Booking_Intake_Resources_Controller extends Kenne
 			return array();
 		}
 
+		// Must use full WP_User objects — a limited `fields` list returns stdClass and drops roles.
 		$users = get_users(
 			array(
 				'role__in' => $roles,
 				'orderby'  => 'display_name',
 				'order'    => 'ASC',
 				'number'   => 200,
-				'fields'   => array( 'ID', 'display_name' ),
+				'fields'   => 'all',
 			)
 		);
 

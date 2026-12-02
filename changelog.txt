@@ -2,6 +2,17 @@
 
 Earlier releases (readme.txt keeps the current Stable tag entry).
 
+= 0.2.11 =
+* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only. Thanks to kta1kri for the responsible report.
+* Compliance: externalize React / ReactDOM / jsx-runtime in facility settings and Mobile Report Card PWA (Requires at least 6.6).
+* Fix: sanitize REQUEST_URI for /kennelflow-mobile path detection; align readme plugin name with the plugin header.
+
+= 0.2.10 =
+* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only. Thanks to kta1kri for the responsible report.
+
+= 0.2.9 =
+* Compatibility: WordPress 7.2; Plugin Check — remove Tested up to from plugin header.
+
 = 0.2.8 =
 * Fix: Hub calendar clinic **Attending clinician** dropdown was empty — include `veterinarian`/`clinician` roles and return full user objects from booking-intake-resources.
 

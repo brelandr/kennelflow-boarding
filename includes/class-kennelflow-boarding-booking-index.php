@@ -116,6 +116,7 @@ class KennelFlow_Boarding_Booking_Index {
 		 *
 		 * @param array $payload Context (booking_post_id, start_gmt, end_gmt, location_id, pet_id, kennel_id, reason, previous_status).
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hub contract (KennelFlow Core).
 		do_action( 'ltkf_booking_cancelled', $payload );
 	}
 

@@ -120,6 +120,7 @@ class KennelFlow_Boarding_Run_Card {
 		/**
 		 * @param array<string, string> $opts
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hub contract (KennelFlow Core).
 		$opts = apply_filters( 'ltkf_pet_boarding_behavioral_tag_options', $opts );
 		$out  = array();
 		foreach ( $slugs as $slug ) {

@@ -1,5 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import {
+	kennelflowBoardingWpReactExternal,
+	kennelflowBoardingWpReactGlobals,
+} from './scripts/wp-react-externals-vite.mjs';
 
 export default defineConfig(
 	{
@@ -17,7 +21,9 @@ export default defineConfig(
 				fileName: () => 'facility-settings.js',
 			},
 			rollupOptions: {
+				external: kennelflowBoardingWpReactExternal,
 				output: {
+					globals: kennelflowBoardingWpReactGlobals,
 					inlineDynamicImports: true,
 					assetFileNames: 'facility-settings.[ext]',
 				},

@@ -1,10 +1,10 @@
-=== KennelFlow Boarding ===
+=== KennelFlow Boarding Manager ===
 Contributors: brelandr
 Tags: pets, boarding, booking, kennels
-Requires at least: 6.0
+Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.10
+Stable tag: 0.2.11
 Text Domain: kennelflow-boarding
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -112,19 +112,18 @@ You can also use the shared staff page shortcode `[ltkf_hub_calendar booking_kin
 
 **Developer:** Randy Breland ([brelandr](https://profiles.wordpress.org/brelandr/)), [Land Tech Web Designs](https://landtechwebdesigns.com). Contact: sales@landtechwebdesigns.com
 
-**Security research:** Thanks to kta1kri, an independent security researcher focused on coordinated vulnerability disclosure and security audits, for the responsible report that informed the 0.2.10 REST hardening.
+**Security research:** Thanks to kta1kri, an independent security researcher focused on coordinated vulnerability disclosure and security audits, for the responsible report that informed the 0.2.11 REST hardening.
 
 == Changelog ==
 
-= 0.2.10 =
+= 0.2.11 =
 * Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only (id/name/slug; no draft/private or post content). Thanks to kta1kri for the responsible report.
-
-= 0.2.9 =
-* Compatibility: WordPress 7.2; Plugin Check — remove Tested up to from plugin header.
+* Compliance: externalize React / ReactDOM / jsx-runtime in facility settings and Mobile Report Card PWA (WordPress script handles; Requires at least 6.6).
+* Fix: sanitize REQUEST_URI when detecting the /kennelflow-mobile path; align readme plugin name with the plugin header.
 
 See `changelog.txt` for earlier releases.
 
 == Upgrade Notice ==
 
-= 0.2.10 =
-Security: Boarding kennels/bookings REST no longer public. Thanks to kta1kri for the responsible disclosure.
+= 0.2.11 =
+Security: Boarding kennels/bookings REST is staff-only; public locations curated. Requires WordPress 6.6+ (React via core handles). Thanks to kta1kri.

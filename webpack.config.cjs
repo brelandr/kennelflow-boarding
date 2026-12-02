@@ -6,8 +6,10 @@
 
 const path = require( 'path' );
 
+const isProd = 'production' === process.env.NODE_ENV;
+
 module.exports = {
-	mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
+	mode: isProd ? 'production' : 'development',
 	entry: './src/pwa-report-card.js',
 	output: {
 		path: path.resolve( __dirname, 'build' ),
@@ -37,8 +39,16 @@ module.exports = {
 	resolve: {
 		extensions: [ '.js', '.jsx' ],
 	},
+	// WordPress provides React via script handles (react / react-dom / react-jsx-runtime).
+	externals: {
+		react: 'React',
+		'react-dom': 'ReactDOM',
+		'react-dom/client': 'ReactDOM',
+		'react/jsx-runtime': 'ReactJSXRuntime',
+		'react/jsx-dev-runtime': 'ReactJSXRuntime',
+	},
 	performance: {
 		hints: false,
 	},
-	devtool: 'production' === process.env.NODE_ENV ? false : 'eval-source-map',
+	devtool: isProd ? false : 'eval-source-map',
 };

@@ -4,7 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"build:facility": "vite build --config vite.facility.config.js",
-		"build:pwa": "webpack --config webpack.config.cjs --mode production",
+		"build:pwa": "NODE_ENV=production webpack --config webpack.config.cjs --mode production",
 		"build": "npm run build:facility && npm run build:pwa"
 	},
 	"dependencies": {

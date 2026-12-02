@@ -33,10 +33,17 @@ class KennelFlow_Boarding_Calendar_Resources {
 	/**
 	 * Default WordPress roles that may appear as clinical providers.
 	 *
+	 * Includes Core demo / Hub `veterinarian` and `clinician` plus Vet `kfvet_provider`
+	 * so attending-clinician dropdowns match public clinicians and calendar Y-axis rows.
+	 *
 	 * @return string[]
 	 */
 	public static function default_clinic_user_roles() {
-		$roles = array( 'administrator' );
+		$roles = array(
+			'administrator',
+			'veterinarian',
+			'clinician',
+		);
 		if ( class_exists( 'KennelFlow_Vet_Roles' ) ) {
 			$roles[] = KennelFlow_Vet_Roles::ROLE_PROVIDER;
 		}

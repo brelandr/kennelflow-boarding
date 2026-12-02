@@ -364,8 +364,8 @@ class KennelFlow_Boarding_Admin_Booking_Actions {
 				<tr>
 					<th scope="col"><?php esc_html_e( 'Pet', 'kennelflow-boarding' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Kennel', 'kennelflow-boarding' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Check-in (UTC)', 'kennelflow-boarding' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Check-out (UTC)', 'kennelflow-boarding' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Check-in', 'kennelflow-boarding' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Check-out', 'kennelflow-boarding' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Actions', 'kennelflow-boarding' ); ?></th>
 				</tr>
 			</thead>
@@ -374,9 +374,11 @@ class KennelFlow_Boarding_Admin_Booking_Actions {
 					<?php
 					$pid    = (int) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_PET_ID, true );
 					$kid    = (int) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_KENNEL_ID, true );
-					$start  = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT, true );
-					$end    = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT, true );
-					$edit   = get_edit_post_link( $post->ID, 'raw' );
+					$start_gmt = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT, true );
+					$end_gmt   = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT, true );
+					$start     = function_exists( 'ltkf_format_gmt_datetime' ) ? ltkf_format_gmt_datetime( $start_gmt ) : $start_gmt;
+					$end       = function_exists( 'ltkf_format_gmt_datetime' ) ? ltkf_format_gmt_datetime( $end_gmt ) : $end_gmt;
+					$edit      = get_edit_post_link( $post->ID, 'raw' );
 					$confirm_url = self::status_action_url( $post->ID, 'confirmed', $redirect );
 					?>
 					<tr>

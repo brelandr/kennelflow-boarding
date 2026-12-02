@@ -42,7 +42,7 @@ class KennelFlow_Boarding_Admin {
 				wp_enqueue_script(
 					'kennelflow-boarding-facility-settings',
 					KENNELFLOW_BOARDING_PLUGIN_URL . 'assets/dist/facility-settings.js',
-					array(),
+					kennelflow_boarding_react_script_dependencies(),
 					KENNELFLOW_BOARDING_VERSION,
 					true
 				);
@@ -75,12 +75,28 @@ class KennelFlow_Boarding_Admin {
 				KENNELFLOW_BOARDING_VERSION,
 				true
 			);
+			$site_tz = function_exists( 'wp_timezone_string' ) ? (string) wp_timezone_string() : 'UTC';
+			if ( '' === $site_tz ) {
+				$site_tz = 'UTC';
+			}
 			wp_localize_script(
 				'kennelflow-boarding-admin-calendar',
 				'kennelflowBoardingCalendar',
 				array(
-					'restUrl' => esc_url_raw( rest_url( 'kennelflow-boarding/v1/bookings' ) ),
-					'nonce'   => wp_create_nonce( 'wp_rest' ),
+					'restUrl'      => esc_url_raw( rest_url( 'kennelflow-boarding/v1/bookings' ) ),
+					'nonce'        => wp_create_nonce( 'wp_rest' ),
+					'siteTimezone' => $site_tz,
+					'i18n'         => array(
+						'colId'     => __( 'ID', 'kennelflow-boarding' ),
+						'colPet'    => __( 'Pet', 'kennelflow-boarding' ),
+						'colKennel' => __( 'Kennel', 'kennelflow-boarding' ),
+						'colStart'  => __( 'Start', 'kennelflow-boarding' ),
+						'colEnd'    => __( 'End', 'kennelflow-boarding' ),
+						'colStatus' => __( 'Status', 'kennelflow-boarding' ),
+						'colActions'=> __( 'Actions', 'kennelflow-boarding' ),
+						'empty'     => __( 'No bookings in range.', 'kennelflow-boarding' ),
+						'loadError' => __( 'Could not load bookings.', 'kennelflow-boarding' ),
+					),
 				)
 			);
 		}
@@ -234,17 +250,34 @@ class KennelFlow_Boarding_Admin {
 	 * @return void
 	 */
 	public static function render_calendar_page() {
-		$month_start   = gmdate( 'Y-m-01 00:00:00' );
-		$default_start = $month_start;
-		$default_end   = gmdate( 'Y-m-d H:i:s', strtotime( $month_start . ' +1 month' ) );
+		$tz = function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );
+		try {
+			$now_local     = new DateTimeImmutable( 'now', $tz );
+			$month_start   = $now_local->modify( 'first day of this month' )->setTime( 0, 0, 0 );
+			$default_start = $month_start->format( 'Y-m-d H:i:s' );
+			$default_end   = $month_start->modify( '+1 month' )->format( 'Y-m-d H:i:s' );
+		} catch ( Exception $e ) {
+			unset( $e );
+			$default_start = gmdate( 'Y-m-01 00:00:00' );
+			$default_end   = gmdate( 'Y-m-d H:i:s', strtotime( $default_start . ' +1 month' ) );
+		}
+		$tz_label = function_exists( 'wp_timezone_string' ) ? (string) wp_timezone_string() : 'UTC';
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Kennel booking calendar', 'kennelflow-boarding' ); ?></h1>
-			<p class="description"><?php esc_html_e( 'Loads bookings whose interval overlaps the selected UTC range.', 'kennelflow-boarding' ); ?></p>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: %s: WordPress site timezone string */
+					esc_html__( 'Loads bookings whose interval overlaps the selected range. Times use %s (Settings → General).', 'kennelflow-boarding' ),
+					esc_html( $tz_label )
+				);
+				?>
+			</p>
 			<p>
-				<label for="kennelflow-boarding-cal-start"><?php esc_html_e( 'Start (UTC)', 'kennelflow-boarding' ); ?></label>
+				<label for="kennelflow-boarding-cal-start"><?php esc_html_e( 'Start', 'kennelflow-boarding' ); ?></label>
 				<input type="text" id="kennelflow-boarding-cal-start" class="regular-text" value="<?php echo esc_attr( $default_start ); ?>" autocomplete="off" />
-				<label for="kennelflow-boarding-cal-end"><?php esc_html_e( 'End (UTC)', 'kennelflow-boarding' ); ?></label>
+				<label for="kennelflow-boarding-cal-end"><?php esc_html_e( 'End', 'kennelflow-boarding' ); ?></label>
 				<input type="text" id="kennelflow-boarding-cal-end" class="regular-text" value="<?php echo esc_attr( $default_end ); ?>" autocomplete="off" />
 				<button type="button" class="button button-primary" id="kennelflow-boarding-cal-load"><?php esc_html_e( 'Load', 'kennelflow-boarding' ); ?></button>
 			</p>
@@ -350,8 +383,8 @@ class KennelFlow_Boarding_Admin {
 
 		$pet_id    = (int) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_PET_ID, true );
 		$kennel_id = (int) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_KENNEL_ID, true );
-		$start     = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT, true );
-		$end       = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT, true );
+		$start_gmt = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT, true );
+		$end_gmt   = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT, true );
 		$status    = (string) get_post_meta( $post->ID, KennelFlow_Boarding_Post_Meta::BOOKING_STATUS, true );
 		if ( '' === $status ) {
 			$status = 'pending';
@@ -371,6 +404,14 @@ class KennelFlow_Boarding_Admin {
 		if ( 1 === count( $kennels ) && $kennel_id < 1 ) {
 			$kennel_id = (int) array_key_first( $kennels );
 		}
+
+		$display_tz = self::resolve_booking_timezone_string( $booking_location_id, $kennel_id );
+		$start      = function_exists( 'ltkf_gmt_to_local_mysql' )
+			? ltkf_gmt_to_local_mysql( $start_gmt, $display_tz )
+			: $start_gmt;
+		$end        = function_exists( 'ltkf_gmt_to_local_mysql' )
+			? ltkf_gmt_to_local_mysql( $end_gmt, $display_tz )
+			: $end_gmt;
 
 		$statuses = array(
 			'pending'    => __( 'Pending', 'kennelflow-boarding' ),
@@ -419,14 +460,22 @@ class KennelFlow_Boarding_Admin {
 			</td>
 		</tr>
 		<tr>
-			<th scope="row"><label for="kennelpress_booking_start_gmt"><?php esc_html_e( 'Start (UTC)', 'kennelflow-boarding' ); ?></label></th>
+			<th scope="row"><label for="kennelpress_booking_start_gmt"><?php esc_html_e( 'Start', 'kennelflow-boarding' ); ?></label></th>
 			<td>
 				<input type="text" class="regular-text" name="kennelpress_booking_start_gmt" id="kennelpress_booking_start_gmt" value="<?php echo esc_attr( $start ); ?>" placeholder="<?php echo esc_attr__( 'YYYY-MM-DD HH:MM:SS', 'kennelflow-boarding' ); ?>" />
-				<p class="description"><?php esc_html_e( 'Store as GMT, e.g. 2026-04-10 15:00:00', 'kennelflow-boarding' ); ?></p>
+				<p class="description">
+					<?php
+					printf(
+						/* translators: %s: IANA timezone string */
+						esc_html__( 'Local time in %s. Stored as UTC in the database.', 'kennelflow-boarding' ),
+						esc_html( $display_tz )
+					);
+					?>
+				</p>
 			</td>
 		</tr>
 		<tr>
-			<th scope="row"><label for="kennelpress_booking_end_gmt"><?php esc_html_e( 'End (UTC)', 'kennelflow-boarding' ); ?></label></th>
+			<th scope="row"><label for="kennelpress_booking_end_gmt"><?php esc_html_e( 'End', 'kennelflow-boarding' ); ?></label></th>
 			<td>
 				<input type="text" class="regular-text" name="kennelpress_booking_end_gmt" id="kennelpress_booking_end_gmt" value="<?php echo esc_attr( $end ); ?>" placeholder="<?php echo esc_attr__( 'YYYY-MM-DD HH:MM:SS', 'kennelflow-boarding' ); ?>" />
 			</td>
@@ -701,10 +750,14 @@ class KennelFlow_Boarding_Admin {
 		$pet_id      = isset( $_POST['kennelpress_booking_pet_id'] ) ? absint( wp_unslash( $_POST['kennelpress_booking_pet_id'] ) ) : 0;
 		$kennel      = isset( $_POST['kennelpress_booking_kennel_id'] ) ? absint( wp_unslash( $_POST['kennelpress_booking_kennel_id'] ) ) : 0;
 		$booking_loc = isset( $_POST['kennelpress_booking_location_id'] ) ? absint( wp_unslash( $_POST['kennelpress_booking_location_id'] ) ) : 0;
-		$start       = isset( $_POST['kennelpress_booking_start_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_start_gmt'] ) ) : '';
-		$end         = isset( $_POST['kennelpress_booking_end_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_end_gmt'] ) ) : '';
+		$start_local = isset( $_POST['kennelpress_booking_start_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_start_gmt'] ) ) : '';
+		$end_local   = isset( $_POST['kennelpress_booking_end_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_end_gmt'] ) ) : '';
 		$status      = isset( $_POST['kennelpress_booking_status'] ) ? sanitize_key( wp_unslash( $_POST['kennelpress_booking_status'] ) ) : 'pending';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$tz    = self::resolve_booking_timezone_string( $booking_loc, $kennel );
+		$start = function_exists( 'ltkf_local_mysql_to_gmt' ) ? ltkf_local_mysql_to_gmt( $start_local, $tz ) : $start_local;
+		$end   = function_exists( 'ltkf_local_mysql_to_gmt' ) ? ltkf_local_mysql_to_gmt( $end_local, $tz ) : $end_local;
 
 		return array(
 			'source'      => 'classic_editor',
@@ -715,6 +768,25 @@ class KennelFlow_Boarding_Admin {
 			'end_gmt'     => $end,
 			'status'      => KennelFlow_Boarding_Post_Meta::sanitize_booking_status( $status ),
 		);
+	}
+
+	/**
+	 * IANA timezone for a booking (Hub location → kennel location → site TZ).
+	 *
+	 * @param int $booking_location_id Hub kf_location ID from booking meta.
+	 * @param int $kennel_id           Kennel post ID.
+	 * @return string
+	 */
+	protected static function resolve_booking_timezone_string( $booking_location_id = 0, $kennel_id = 0 ) {
+		$location_id = absint( $booking_location_id );
+		if ( $location_id < 1 && absint( $kennel_id ) > 0 ) {
+			$location_id = (int) get_post_meta( absint( $kennel_id ), KennelFlow_Boarding_Post_Meta::KENNEL_LOCATION_ID, true );
+		}
+		if ( function_exists( 'ltkf_get_hub_location_timezone_string' ) ) {
+			return ltkf_get_hub_location_timezone_string( $location_id );
+		}
+		$s = function_exists( 'wp_timezone_string' ) ? (string) wp_timezone_string() : 'UTC';
+		return '' !== $s ? $s : 'UTC';
 	}
 
 	/**
@@ -820,25 +892,29 @@ class KennelFlow_Boarding_Admin {
 			delete_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_LOCATION_ID );
 		}
 
-		$start = isset( $_POST['kennelpress_booking_start_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_start_gmt'] ) ) : '';
-		$end   = isset( $_POST['kennelpress_booking_end_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_end_gmt'] ) ) : '';
+		$start_local = isset( $_POST['kennelpress_booking_start_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_start_gmt'] ) ) : '';
+		$end_local   = isset( $_POST['kennelpress_booking_end_gmt'] ) ? sanitize_text_field( wp_unslash( $_POST['kennelpress_booking_end_gmt'] ) ) : '';
 
 		$status = isset( $_POST['kennelpress_booking_status'] ) ? sanitize_key( wp_unslash( $_POST['kennelpress_booking_status'] ) ) : 'pending';
 		$reason = isset( $_POST['kennelpress_booking_reason_for_visit'] ) ? KennelFlow_Boarding_Post_Meta::sanitize_stay_text( wp_unslash( $_POST['kennelpress_booking_reason_for_visit'] ) ) : '';
 		$notes  = isset( $_POST['kennelpress_booking_appointment_notes'] ) ? KennelFlow_Boarding_Post_Meta::sanitize_stay_text( wp_unslash( $_POST['kennelpress_booking_appointment_notes'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
+		$tz    = self::resolve_booking_timezone_string( $booking_loc, $kennel );
+		$start = function_exists( 'ltkf_local_mysql_to_gmt' ) ? ltkf_local_mysql_to_gmt( $start_local, $tz ) : $start_local;
+		$end   = function_exists( 'ltkf_local_mysql_to_gmt' ) ? ltkf_local_mysql_to_gmt( $end_local, $tz ) : $end_local;
+
 		$start_ok = KennelFlow_Boarding_Availability::parse_gmt_mysql( $start );
 		if ( ! is_wp_error( $start_ok ) ) {
 			update_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT, $start_ok );
-		} elseif ( '' === $start ) {
+		} elseif ( '' === $start_local ) {
 			delete_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT );
 		}
 
 		$end_ok = KennelFlow_Boarding_Availability::parse_gmt_mysql( $end );
 		if ( ! is_wp_error( $end_ok ) ) {
 			update_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT, $end_ok );
-		} elseif ( '' === $end ) {
+		} elseif ( '' === $end_local ) {
 			delete_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT );
 		}
 
@@ -868,8 +944,8 @@ class KennelFlow_Boarding_Admin {
 			'kennelpress_booking_status' => __( 'Status', 'kennelflow-boarding' ),
 			'kennelpress_booking_pet'    => __( 'Pet', 'kennelflow-boarding' ),
 			'kennelpress_booking_kennel' => __( 'Kennel', 'kennelflow-boarding' ),
-			'kennelpress_booking_start'  => __( 'Start (UTC)', 'kennelflow-boarding' ),
-			'kennelpress_booking_end'    => __( 'End (UTC)', 'kennelflow-boarding' ),
+			'kennelpress_booking_start'  => __( 'Start', 'kennelflow-boarding' ),
+			'kennelpress_booking_end'    => __( 'End', 'kennelflow-boarding' ),
 		);
 		if ( isset( $columns['title'] ) ) {
 			$out = array();
@@ -939,10 +1015,14 @@ class KennelFlow_Boarding_Admin {
 				echo $kid ? esc_html( get_the_title( $kid ) ) : esc_html__( '—', 'kennelflow-boarding' );
 				break;
 			case 'kennelpress_booking_start':
-				echo esc_html( (string) get_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT, true ) );
+				$sgmt = (string) get_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_START_GMT, true );
+				$out  = function_exists( 'ltkf_format_gmt_datetime' ) ? ltkf_format_gmt_datetime( $sgmt ) : $sgmt;
+				echo esc_html( $out );
 				break;
 			case 'kennelpress_booking_end':
-				echo esc_html( (string) get_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT, true ) );
+				$egmt = (string) get_post_meta( $post_id, KennelFlow_Boarding_Post_Meta::BOOKING_END_GMT, true );
+				$out  = function_exists( 'ltkf_format_gmt_datetime' ) ? ltkf_format_gmt_datetime( $egmt ) : $egmt;
+				echo esc_html( $out );
 				break;
 			default:
 				break;

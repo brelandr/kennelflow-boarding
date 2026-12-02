@@ -135,6 +135,7 @@ class KennelFlow_Boarding_Booking_Transaction {
 		 *
 		 * @param string[] $statuses Default aligns with KennelFlow_Boarding availability blocking.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hub contract (KennelFlow Core).
 		$statuses = apply_filters(
 			'ltkf_clinician_overlap_blocking_statuses',
 			array( 'pending', 'confirmed', 'checked_in' )

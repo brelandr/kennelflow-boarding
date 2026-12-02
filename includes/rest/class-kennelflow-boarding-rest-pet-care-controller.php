@@ -100,6 +100,7 @@ class KennelFlow_Boarding_REST_Pet_Care_Controller extends KennelFlow_Boarding_R
 		 *
 		 * @param array<string, string> $options Slug => label.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Hub contract (KennelFlow Core).
 		$options = apply_filters( 'ltkf_pet_boarding_behavioral_tag_options', $options );
 
 		$labels = array();
