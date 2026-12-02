@@ -68,7 +68,7 @@ class KennelFlow_Boarding_REST_Locations_Controller extends KennelFlow_Boarding_
 	}
 
 	/**
-	 * Public read.
+	 * Public catalog read (published Hub locations only; curated fields).
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return true|WP_Error
@@ -80,6 +80,9 @@ class KennelFlow_Boarding_REST_Locations_Controller extends KennelFlow_Boarding_
 
 	/**
 	 * GET /kennelflow-boarding/v1/locations
+	 *
+	 * Anonymous booking UIs need a location directory. Only published Hub locations are
+	 * returned, with id/name/slug (no draft/private rows and no full editor content).
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
@@ -98,7 +101,7 @@ class KennelFlow_Boarding_REST_Locations_Controller extends KennelFlow_Boarding_
 		}
 
 		$bust   = KennelFlow_Boarding_Cache::get_locations_bust();
-		$key    = 'ltkf_locations_' . $bust . '_' . $page . '_' . $per_page;
+		$key    = 'ltkf_locations_pub_v2_' . $bust . '_' . $page . '_' . $per_page;
 		$cached = wp_cache_get( $key, KennelFlow_Boarding_Cache::OBJECT_CACHE_GROUP_LOCATIONS );
 		if ( false !== $cached && is_array( $cached ) && isset( $cached['items'], $cached['total'] ) ) {
 			$out         = $cached['items'];
@@ -129,7 +132,7 @@ class KennelFlow_Boarding_REST_Locations_Controller extends KennelFlow_Boarding_
 			$q = new WP_Query(
 				array(
 					'post_type'              => KennelFlow_Boarding_Locations::post_type_slug(),
-					'post_status'            => array( 'publish', 'draft', 'pending', 'private' ),
+					'post_status'            => 'publish',
 					'posts_per_page'         => $per_page,
 					'paged'                  => $page,
 					'orderby'                => 'title',
@@ -149,7 +152,7 @@ class KennelFlow_Boarding_REST_Locations_Controller extends KennelFlow_Boarding_
 					'id'          => (int) $p->ID,
 					'name'        => $p->post_title,
 					'slug'        => $p->post_name,
-					'description' => $p->post_content,
+					'description' => '',
 				);
 			}
 

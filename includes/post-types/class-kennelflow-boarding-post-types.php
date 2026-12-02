@@ -24,12 +24,82 @@ class KennelFlow_Boarding_Post_Types {
 		self::register_kennel();
 		self::register_booking();
 
+		/*
+		 * Boarding CPTs stay in REST for the block editor / staff tools, but must not be
+		 * anonymously listable (public => false does not gate /wp/v2 published reads).
+		 */
+		add_filter( 'rest_pre_dispatch', array( __CLASS__, 'guard_boarding_cpt_rest' ), 10, 3 );
+
 		/**
 		 * Fires after Kennel Press post types are registered.
 		 *
 		 * @since 0.1.0
 		 */
 		kennelflow_boarding_do_action( 'after_register_post_types' );
+	}
+
+	/**
+	 * Whether the current user may access Boarding CPT routes under `/wp/v2/kennelpress-*`.
+	 *
+	 * Curated public catalogs use `/kennelflow-boarding/v1/kennels` and `/locations`.
+	 *
+	 * @since 0.2.10
+	 *
+	 * @return bool
+	 */
+	public static function current_user_can_access_boarding_cpt_rest() {
+		$allowed = current_user_can( 'edit_posts' );
+
+		/**
+		 * Filter who may read/write Boarding kennels/bookings via core REST.
+		 * Dual-fired as `kennelpress_cpt_rest_allowed` and `kennelflow_boarding_cpt_rest_allowed`.
+		 *
+		 * @since 0.2.10
+		 *
+		 * @param bool $allowed Default: users with `edit_posts` (staff / editors).
+		 */
+		return (bool) kennelflow_boarding_apply_filters( 'cpt_rest_allowed', $allowed );
+	}
+
+	/**
+	 * Block unauthenticated / non-staff access to `/wp/v2/kennelpress-kennels` and bookings.
+	 *
+	 * @since 0.2.10
+	 *
+	 * @param mixed           $result  Response to replace the requested. Default null.
+	 * @param WP_REST_Server  $server  Server instance.
+	 * @param WP_REST_Request $request Request used to generate the response.
+	 * @return mixed|WP_Error
+	 */
+	public static function guard_boarding_cpt_rest( $result, $server, $request ) {
+		unset( $server );
+
+		if ( null !== $result ) {
+			return $result;
+		}
+
+		if ( ! $request instanceof WP_REST_Request ) {
+			return $result;
+		}
+
+		$route = (string) $request->get_route();
+		if ( ! preg_match( '#^/wp/v2/kennelpress-(kennels|bookings)(/|$)#', $route ) ) {
+			return $result;
+		}
+
+		if ( 'OPTIONS' === $request->get_method() ) {
+			return $result;
+		}
+
+		if ( self::current_user_can_access_boarding_cpt_rest() ) {
+			return $result;
+		}
+
+		return new WP_Error(
+			'rest_forbidden',
+			__( 'Sorry, you are not allowed to access KennelFlow Boarding kennels or bookings via the REST API.', 'kennelflow-boarding' ),
+			array( 'status' => rest_authorization_required_code() )
+		);
 	}
 
 	/**

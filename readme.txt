@@ -2,9 +2,9 @@
 Contributors: brelandr
 Tags: pets, boarding, booking, kennels
 Requires at least: 6.0
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.6
+Stable tag: 0.2.10
 Text Domain: kennelflow-boarding
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,6 +13,8 @@ Boarding for KennelFlow: kennels, bookings, availability REST API, kennel rules,
 
 == Description ==
 
+**[Launch the full KennelFlow suite demo on InstaWP](https://app.instawp.io/launch?s=kennelflow&d=v2)** — temporary WordPress site with Core, Boarding, Vet, Groom, sample data, and the KennelFlow demo theme; no install on your server.
+
 KennelFlow Boarding (KennelPress) is the boarding companion for **KennelFlow Core**. It registers kennels and bookings, checks availability, exposes REST endpoints for custom booking flows, and adds front-desk tools for daily operations.
 
 **What you get**
@@ -20,7 +22,7 @@ KennelFlow Boarding (KennelPress) is the boarding companion for **KennelFlow Cor
 * **KennelPress Front Desk** — top-level menu with links to bookings and the kennel calendar.
 * **Kennel bookings** — create and manage boarding reservations (pet, kennel, location, dates, status).
 * **Kennels** — define runs and rooms with location, resource type, and capacity.
-* **Kennel calendar** — REST-fed calendar view for a selected UTC date range.
+* **Kennel calendar** — REST-fed calendar view; times display in the site/facility timezone (stored as UTC).
 * **Boarding staff calendar (front-end)** — Hub occupancy grid with kennel rows and Add booking via `[kennelflow_boarding_calendar]` (requires KennelFlow Core).
 * **Kennel rules** — per-location hours, holiday closures, blackout windows, and boarding windows (React UI under KennelFlow).
 * **Mobile Report Card** — staff PWA to send daily photo + checklist emails to pet owners for checked-in boarding stays.
@@ -29,6 +31,12 @@ KennelFlow Boarding (KennelPress) is the boarding companion for **KennelFlow Cor
 Pets and physical locations use **KennelFlow Core** (`kf_pet`, `kf_location`). WooCommerce is optional; use **KennelFlow Boarding Pro** for checkout and payment links.
 
 == Try It Live - Preview This Plugin Instantly ==
+
+**Full KennelFlow suite (InstaWP)**
+
+[Launch KennelFlow on InstaWP](https://app.instawp.io/launch?s=kennelflow&d=v2) — explore boarding desk, kennel calendar, owner portal, vet clinic, grooming schedule, and sample data together. Log in as **admin** / **password** (demo owner: **demoowner** / **password**).
+
+**Boarding + Core only (WordPress Playground)**
 
 Preview KennelFlow Boarding in WordPress Playground: the blueprint installs **KennelFlow Core** and **KennelFlow Boarding** from WordPress.org, seeds demo pets and the owner portal, adds a **Book Boarding** page with `[ltkf_booking]`, and opens **KennelPress Front Desk** in wp-admin. Log in as **admin** / **password** (demo owner: **demoowner** / **password**).
 
@@ -104,66 +112,19 @@ You can also use the shared staff page shortcode `[ltkf_hub_calendar booking_kin
 
 **Developer:** Randy Breland ([brelandr](https://profiles.wordpress.org/brelandr/)), [Land Tech Web Designs](https://landtechwebdesigns.com). Contact: sales@landtechwebdesigns.com
 
+**Security research:** Thanks to kta1kri, an independent security researcher focused on coordinated vulnerability disclosure and security audits, for the responsible report that informed the 0.2.10 REST hardening.
+
 == Changelog ==
 
-= 0.2.6 =
-* Staff calendar stay photos: grant `upload_files` to boarding desk roles; calendar upload permission uses boarding booking caps.
+= 0.2.10 =
+* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only (id/name/slug; no draft/private or post content). Thanks to kta1kri for the responsible report.
 
-= 0.2.5 =
-* Staff calendar **Stay photos** (check-in / check-out) on boarding stays: Take photo, Choose photo, admin booking meta box, and REST API.
+= 0.2.9 =
+* Compatibility: WordPress 7.2; Plugin Check — remove Tested up to from plugin header.
 
-= 0.2.4 =
-* Fix kf_bookings index sync: UPDATE existing rows instead of REPLACE so calendar row IDs stay stable when status changes (e.g. Check in).
+See `changelog.txt` for earlier releases.
 
-= 0.2.3 =
-* Booking editor: **Reason for visit** and **Appointment notes** fields for clinic hub appointments (`kennelpress_booking`); REST exposes `appointment_notes`.
+== Upgrade Notice ==
 
-= 0.2.2 =
-* Clinical staff (KennelFlow Vet roles) can open **clinic** kennelpress_booking rows from the Hub staff calendar in wp-admin.
-
-= 0.2.1 =
-* Boarding desk detection no longer treats every `edit_posts` user as front desk (fixes veterinarians seeing kennel calendar on the shared Staff Calendar page).
-
-= 0.2.0 =
-* Front-end **Boarding staff calendar** shortcode `[kennelflow_boarding_calendar]` (Hub React calendar with kennel rows and Add booking). Boarding desk staff on `[ltkf_hub_calendar]` default to the boarding view. Front Desk quick links include the page when found.
-
-= 0.1.9 =
-* Booking editor pet dropdown: show owner name beside pet name (requires KennelFlow Core 0.3.10+).
-
-= 0.1.8 =
-* Boarding desk staff may view the front-end Staff Calendar (`ltkf_user_can_view_hub_calendar` filter).
-
-= 0.1.7 =
-* Fix Hub menu capability filter: only apply boarding desk caps to users who have them (was blocking groomers and other staff).
-
-= 0.1.6 =
-* Front-desk roles: can open **any** kennel booking and Hub **pet** record (online bookings are no longer blocked by post author).
-* KennelPress Front Desk: **Pets** submenu and quick link; bookings list **Open booking** row action; pet names link to the pet editor.
-* Kennel bookings use dedicated capabilities (`edit_kennelflow_boarding_bookings`) for desk staff.
-
-= 0.1.5 =
-* Front Desk: **Pending approvals** table on the KennelPress home screen with one-click **Confirm**.
-* Kennel bookings list: **Confirm** / **Check in** row actions; status column quick links.
-* Booking editor: banner with **Confirm booking** when status is pending.
-* Kennel calendar: **Confirm** / **Check in** buttons per row; fixed calendar menu link on Front Desk home.
-
-= 0.1.4 =
-* Boarding quotes and bookings: per-pet size map (`boarding_pet_sizes`) for multi-pet stays; facility hours validation respects emergency drop-off and extended pick-up flags on submit.
-
-= 0.1.3 =
-* REST bookings: accept optional `boarding_companion_pet_ids` array; store companion pet IDs in boarding choices JSON for multi-pet online bookings.
-
-= 0.1.2 =
-* Full boarding stack: Front Desk menu, kennels and bookings CPTs, kennel calendar, and kennel rules (facility settings).
-* REST API under `kennelflow-boarding/v1` with legacy `kennelpress/v1` compatibility.
-* Hub calendar bridge and boarding calendar resources for KennelFlow Core integration.
-* Mobile Report Card PWA: public `/kennelflow-mobile`, admin screen, report-cards REST, and rewrite auto-flush.
-* Booking transaction, availability, and admin booking editor improvements.
-* WordPress.org listing assets: banners, icons, and screenshots.
-
-= 0.1.1 =
-* Internal release alignment and REST hardening.
-
-= 0.1.0 =
-* Initial WordPress.org release.
-* Readme: **Tested up to: 7.0** (WordPress 7.0 release alignment).
+= 0.2.10 =
+Security: Boarding kennels/bookings REST no longer public. Thanks to kta1kri for the responsible disclosure.
