@@ -83,7 +83,8 @@ class KennelFlow_Boarding_Post_Types {
 		}
 
 		$route = (string) $request->get_route();
-		if ( ! preg_match( '#^/wp/v2/kennelpress-(kennels|bookings)(/|$)#', $route ) ) {
+		// WordPress matches REST routes case-insensitively, so this pattern must too.
+		if ( ! preg_match( '#^/wp/v2/kennelpress-(kennels|bookings)(/|$)#i', $route ) ) {
 			return $result;
 		}
 
