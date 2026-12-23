@@ -4,7 +4,7 @@ Tags: pets, boarding, booking, kennels
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.12
+Stable tag: 0.2.15
 Text Domain: kennelflow-boarding
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -112,24 +112,18 @@ You can also use the shared staff page shortcode `[ltkf_hub_calendar booking_kin
 
 **Developer:** Randy Breland ([brelandr](https://profiles.wordpress.org/brelandr/)), [Land Tech Web Designs](https://landtechwebdesigns.com). Contact: sales@landtechwebdesigns.com
 
-**Security research:** Thanks to kta1kri, an independent security researcher focused on coordinated vulnerability disclosure and security audits, for the responsible report that informed the 0.2.11 REST hardening.
+**Security research:** Thanks to kta1kri, an independent security researcher focused on coordinated vulnerability disclosure and security audits, for the responsible reports that informed the REST access hardening.
 
 == Changelog ==
 
-= 0.2.12 =
-* Security: The kennels and bookings REST check now ignores letter case, so a capitalized route can no longer list published kennels, bookings, pet names, times, or notes. Thanks to kta1kri, an independent security researcher focused on coordinated vulnerability disclosure and security audits, for the responsible report.
-
-= 0.2.11 =
-* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only (id/name/slug; no draft/private or post content). Thanks to kta1kri for the responsible report.
-* Compliance: externalize React / ReactDOM / jsx-runtime in facility settings and Mobile Report Card PWA (WordPress script handles; Requires at least 6.6).
-* Fix: sanitize REQUEST_URI when detecting the /kennelflow-mobile path; align readme plugin name with the plugin header.
+= 0.2.15 =
+* Security: `POST /kennelflow-boarding/v1/bookings` treats front-desk staff as users with the boarding booking capability, not every WordPress role with `edit_posts`. Contributors can no longer create confirmed bookings for another customer’s pet or trigger owner care-sheet emails.
+* Security: Stay-photo REST (`GET /bookings/{id}/media`) requires a boarding staff booking capability or an explicit pet-owner match. Published bookings no longer grant media reads through the Subscriber `read` cap.
+* Security: The kennels and bookings REST check ignores letter case, so a capitalized route can no longer list published kennels, bookings, pet names, times, or notes.
 
 See `changelog.txt` for earlier releases.
 
 == Upgrade Notice ==
 
-= 0.2.12 =
-Security update: a capitalized REST route can no longer be used to read kennels or bookings. Thanks to kta1kri for the responsible disclosure.
-
-= 0.2.11 =
-Security: Boarding kennels/bookings REST is staff-only; public locations curated. Requires WordPress 6.6+ (React via core handles). Thanks to kta1kri.
+= 0.2.15 =
+Security update: booking create, stay photos, and kennel/booking REST access are limited to staff or the pet owner.

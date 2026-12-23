@@ -3,7 +3,7 @@
  * Plugin Name:       KennelFlow Boarding Manager
  * Plugin URI:        https://wordpress.org/plugins/kennelflow-boarding/
  * Description:       KennelFlow: manage pets, kennels, locations, and boarding bookings with availability checks and a REST API for custom booking and scheduling flows.
- * Version:           0.2.12
+ * Version:           0.2.15
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            LandTech Web Designs
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KENNELFLOW_BOARDING_VERSION', '0.2.12' );
+define( 'KENNELFLOW_BOARDING_VERSION', '0.2.15' );
 define( 'KENNELFLOW_BOARDING_PLUGIN_FILE', __FILE__ );
 define( 'KENNELFLOW_BOARDING_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'KENNELFLOW_BOARDING_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

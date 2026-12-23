@@ -2,13 +2,25 @@
 
 Earlier releases (readme.txt keeps the current Stable tag entry).
 
+= 0.2.15 =
+* Security: consolidates the unpublished 0.2.12–0.2.14 REST hardening into one WordPress.org release. Booking create uses the boarding booking capability, stay-photo REST requires staff or pet ownership, and the kennels/bookings REST check ignores letter case. Thanks to kta1kri for the responsible reports.
+
+= 0.2.14 =
+* Security: POST /kennelflow-boarding/v1/bookings uses KennelFlow_Boarding_Capabilities::user_can_edit_bookings() for staff create (not edit_posts). Owner wizard clamps and care-sheet email require boarding staff.
+
+= 0.2.13 =
+* Security: Stay-photo REST requires boarding staff booking capability or pet-owner match.
+
+= 0.2.12 =
+* Security: The kennels and bookings REST check now ignores letter case, so a capitalized route can no longer list published kennels, bookings, pet names, times, or notes.
+
 = 0.2.11 =
-* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only. Thanks to kta1kri for the responsible report.
+* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only.
 * Compliance: externalize React / ReactDOM / jsx-runtime in facility settings and Mobile Report Card PWA (Requires at least 6.6).
 * Fix: sanitize REQUEST_URI for /kennelflow-mobile path detection; align readme plugin name with the plugin header.
 
 = 0.2.10 =
-* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only. Thanks to kta1kri for the responsible report.
+* Security: require edit_posts (staff) for /wp/v2/kennelpress-kennels and /wp/v2/kennelpress-bookings; stop anonymous listing of kennels, bookings, and editor content. Curated public catalogs under kennelflow-boarding/v1 remain available. Public /locations returns published Hub locations only.
 
 = 0.2.9 =
 * Compatibility: WordPress 7.2; Plugin Check — remove Tested up to from plugin header.

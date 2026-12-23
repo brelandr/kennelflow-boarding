@@ -73,15 +73,24 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 	}
 
 	/**
-	 * Staff may list/create (edit_posts).
+	 * Front-desk staff with boarding booking caps (not generic edit_posts).
 	 *
 	 * @return bool
 	 */
-	public function permissions_staff() {
+	protected function current_user_is_booking_staff() {
 		if ( class_exists( 'KennelFlow_Boarding_Capabilities' ) ) {
 			return KennelFlow_Boarding_Capabilities::user_can_edit_bookings();
 		}
 		return current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Staff may list bookings.
+	 *
+	 * @return bool
+	 */
+	public function permissions_staff() {
+		return $this->current_user_is_booking_staff();
 	}
 
 	/**
@@ -91,7 +100,7 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 	 * @return bool|WP_Error
 	 */
 	public function permissions_create_booking( $request ) {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( $this->current_user_is_booking_staff() ) {
 			return true;
 		}
 
@@ -242,7 +251,7 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 		$start  = $request->get_param( 'start' );
 		$end    = $request->get_param( 'end' );
 		$status = $request->get_param( 'status' );
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! $this->current_user_is_booking_staff() ) {
 			$status = 'pending';
 		}
 
@@ -251,11 +260,11 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 		}
 
 		$booking_kind = KennelFlow_Boarding_Post_Meta::sanitize_booking_kind( (string) $request->get_param( 'booking_kind' ) );
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! $this->current_user_is_booking_staff() ) {
 			$booking_kind = 'boarding';
 		}
 
-		if ( ! current_user_can( 'edit_posts' ) && 'boarding' === $booking_kind && function_exists( 'ltkf_rest_guard_owner_online_boarding' ) ) {
+		if ( ! $this->current_user_is_booking_staff() && 'boarding' === $booking_kind && function_exists( 'ltkf_rest_guard_owner_online_boarding' ) ) {
 			$guard = ltkf_rest_guard_owner_online_boarding( $pet_id );
 			if ( is_wp_error( $guard ) ) {
 				return $guard;
@@ -523,6 +532,11 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 
 		KennelFlow_Boarding_Cache::bump_query_bust();
 
+		$saved_params = $request->get_params();
+		if ( ! $this->current_user_is_booking_staff() ) {
+			unset( $saved_params['send_care_sheet_email'] );
+		}
+
 		/**
 		 * Fires after a booking is created and saved via REST (after DB commit).
 		 *
@@ -532,7 +546,7 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 		 * @param array  $params  Request parameters (may include send_care_sheet_email).
 		 * @param string $context 'create'.
 		 */
-		kennelflow_boarding_do_action( 'booking_saved', (int) $post_id, $request->get_params(), 'create' );
+		kennelflow_boarding_do_action( 'booking_saved', (int) $post_id, $saved_params, 'create' );
 
 		$item = $this->prepare_booking( (int) $post_id );
 		if ( ! empty( $commerce_extra['checkout_url'] ) ) {
@@ -585,6 +599,11 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 			KennelFlow_Boarding_Cache::bump_query_bust();
 		}
 
+		$saved_params = $request->get_params();
+		if ( ! $this->current_user_is_booking_staff() ) {
+			unset( $saved_params['send_care_sheet_email'] );
+		}
+
 		/**
 		 * Fires after a booking is updated via REST.
 		 *
@@ -594,7 +613,7 @@ class KennelFlow_Boarding_REST_Bookings_Controller extends KennelFlow_Boarding_R
 		 * @param array  $params  Request parameters (may include send_care_sheet_email).
 		 * @param string $context 'update'.
 		 */
-		kennelflow_boarding_do_action( 'booking_saved', $id, $request->get_params(), 'update' );
+		kennelflow_boarding_do_action( 'booking_saved', $id, $saved_params, 'update' );
 
 		$item = $this->prepare_booking( $id );
 		return rest_ensure_response( $item );

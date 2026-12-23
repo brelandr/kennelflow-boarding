@@ -60,6 +60,10 @@ class KennelFlow_Boarding_Care_Sheet_Emailer {
 			return;
 		}
 
+		if ( ! class_exists( 'KennelFlow_Boarding_Capabilities' ) || ! KennelFlow_Boarding_Capabilities::user_can_edit_bookings() ) {
+			return;
+		}
+
 		if ( 'kennelpress_booking' !== get_post_type( $booking_id ) ) {
 			return;
 		}
